@@ -299,7 +299,7 @@
               h === "play.geforcenow.com" ||
               h.endsWith(".geforcenow.com") ||
               h === "geforcenow.com" ||
-              h.endsWith(".nvidia.com") && h.indexOf("gfn") !== -1
+              (h.endsWith(".nvidia.com") && h.indexOf("gfn") !== -1)
             );
           } catch (e) {
             return /geforcenow|gfn\.nvidia/i.test(String(url));
@@ -353,10 +353,8 @@
         function softUpdateTop(rawUrl) {
           if (!rawUrl || !isEmbedRoute()) return;
           try {
-            // GFN queue/session is extremely sensitive to iframe destruction.
-            // Changing the top-level hash causes the SPA to re-mount the embed
-            // component, which kills the live WebSocket that advances the queue.
-            // For GFN we only update favicon + boot URL and never touch history.
+            // Never touch history for GFN — it causes the React embed effect
+            // (or SPA route) to tear down the live iframe + queue WebSocket.
             if (isGeForceNow(rawUrl) || isGeForceNow(window.__CHERRI_BOOT_U__)) {
               setFaviconFor(rawUrl);
               window.__CHERRI_BOOT_U__ = rawUrl;
@@ -383,32 +381,30 @@
 
           Proto.createFrame = function (el, opts) {
             opts = opts || {};
+            // Always strip popup / GSA plugins — they intercept window.open
+            // and clicks and are a common source of GFN focus / session issues.
             var plugins = (opts.plugins && opts.plugins.slice)
               ? opts.plugins.slice()
               : [];
-            // Strip popup / GSA handlers that can interfere with GFN focus
             plugins = plugins.filter(function (p) {
               return !(p && typeof p.onPopup === "function");
             });
             opts.plugins = plugins;
 
-            // When the boot URL is GeForce Now, force the strongest
-            // iframe permissions at creation time.
             try {
-              if (isGeForceNow(window.__CHERRI_BOOT_U__) && el && el.tagName === "IFRAME") {
+              if (el && el.tagName === "IFRAME") {
                 el.setAttribute(
                   "allow",
-                  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; display-capture; web-share; cross-origin-isolated"
+                  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; display-capture; web-share"
                 );
                 el.setAttribute("allowfullscreen", "true");
                 if (el.hasAttribute("sandbox")) el.removeAttribute("sandbox");
               }
             } catch (e) {}
-
             return orig.call(this, el, opts);
           };
           api.Controller.prototype.__cherriEmbedNavPatched = true;
-          console.info("[cherri] embed nav patch: GSA stripped + GFN allow hardening");
+          console.info("[cherri] embed nav patch: GSA stripped + full allow attrs");
           return true;
         }
 
@@ -425,26 +421,15 @@
 
           var last = "";
           var ready = false;
-          var isGfn = false;
 
-          function applyGfnIframeHardening() {
+          function harden() {
             try {
-              // Maximum permissions so GFN streaming + queue WS work
               iframe.setAttribute(
                 "allow",
-                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; display-capture; web-share; cross-origin-isolated"
+                "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; display-capture; web-share"
               );
               iframe.setAttribute("allowfullscreen", "true");
-              iframe.setAttribute("webkitallowfullscreen", "true");
-              iframe.setAttribute("mozallowfullscreen", "true");
-              // Prefer no sandbox restrictions for GFN
-              if (iframe.hasAttribute("sandbox")) {
-                iframe.removeAttribute("sandbox");
-              }
-              // Keep the frame as large as possible
-              iframe.style.width = "100%";
-              iframe.style.height = "100%";
-              iframe.style.border = "0";
+              if (iframe.hasAttribute("sandbox")) iframe.removeAttribute("sandbox");
             } catch (e) {}
           }
 
@@ -464,31 +449,18 @@
 
           function check() {
             if (!isEmbedRoute()) return;
+            harden();
             var t = readTarget();
-            if (!t) {
-              // Still try to harden if we already know it is GFN from boot URL
-              if (!isGfn && isGeForceNow(window.__CHERRI_BOOT_U__)) {
-                isGfn = true;
-                applyGfnIframeHardening();
-              }
-              return;
-            }
+            if (!t) return;
             if (!ready) {
               ready = true;
               last = t;
-              isGfn = isGeForceNow(t) || isGeForceNow(window.__CHERRI_BOOT_U__);
-              if (isGfn) applyGfnIframeHardening();
               return;
             }
             if (sameUrl(t, last)) return;
             last = t;
-            // For GFN never trigger softUpdateTop after the first load —
-            // it only updates favicon / boot URL and leaves history alone.
+            // softUpdateTop is GFN-safe (no history change)
             softUpdateTop(t);
-            if (isGeForceNow(t)) {
-              isGfn = true;
-              applyGfnIframeHardening();
-            }
           }
 
           iframe.addEventListener("load", check);
@@ -496,18 +468,13 @@
             attributes: true,
             attributeFilter: ["src"],
           });
-          // Poll less aggressively once we know it is GFN (reduces chance of
-          // spurious updates while the queue WebSocket is live)
+          // Poll slowly — only needed for favicon / URL sync, not for session life
           setInterval(function () {
             if (!iframe.isConnected) return;
             check();
-          }, isGfn ? 2000 : 500);
-          setTimeout(check, 100);
-          // Immediate hardening if boot URL already points at GFN
-          if (isGeForceNow(window.__CHERRI_BOOT_U__)) {
-            isGfn = true;
-            applyGfnIframeHardening();
-          }
+          }, 2000);
+          setTimeout(check, 50);
+          harden();
         }
 
         function scan(root) {

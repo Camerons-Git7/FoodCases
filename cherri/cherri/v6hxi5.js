@@ -8,9 +8,6 @@ if (navigator.userAgent.includes("Firefox")) {
 function skipProxy(url) {
   try {
     const host = new URL(url).hostname;
-    // Keep the list conservative — only pure static/CDN hosts.
-    // Never skip the main play.geforcenow.com origin or the streaming/
-    // queue WebSocket endpoints; those must stay on the proxy.
     return (
       host === "cdn.jsdelivr.net" ||
       host.endsWith(".jsdelivr.net") ||
@@ -21,7 +18,6 @@ function skipProxy(url) {
       host === "fonts.googleapis.com" ||
       host === "fonts.gstatic.com" ||
       host === "www.googletagmanager.com" ||
-      // NVIDIA static / CDN assets that do not need the full proxy path
       host === "images.nvidia.com" ||
       host.endsWith(".images.nvidia.com") ||
       host === "assets.nvidia.com" ||
