@@ -195,6 +195,9 @@
       width: 15px;
       height: 15px;
     }
+    .chrome-window-btns #btn-offline.active {
+      color: #8ab4f8;
+    }
 
     #chrome-toolbar {
       height: 40px;
@@ -639,6 +642,21 @@
       border: 1px solid rgba(255,255,255,0.1);
       z-index: 2;
     }
+    .video-quality {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(0,0,0,0.8);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.1);
+      z-index: 2;
+    }
 
     .video-screen {
       background: #000;
@@ -757,6 +775,309 @@
       display: none !important;
     }
 
+    #offline-root {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: #0f0f0f;
+      overflow: hidden;
+      flex-direction: column;
+      z-index: 50;
+    }
+    #offline-root.active {
+      display: flex;
+    }
+    .offline-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #1f1f1f;
+      border-bottom: 1px solid #333;
+      flex-shrink: 0;
+    }
+    .offline-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ff0000;
+      margin-right: auto;
+    }
+    .offline-select-btn {
+      background: #ff0000;
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .offline-select-btn:hover { background: #cc0000; }
+    .offline-last-folder {
+      display: none;
+      margin-top: 10px;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      color: #e8eaed;
+      border-radius: 18px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      align-items: center;
+      gap: 8px;
+      max-width: 320px;
+    }
+    .offline-last-folder:hover {
+      background: #333;
+      border-color: #666;
+    }
+    .offline-last-folder.visible {
+      display: inline-flex;
+    }
+    .offline-last-folder .lf-label {
+      color: #9aa0a6;
+      font-weight: 400;
+    }
+    .offline-last-folder .lf-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 180px;
+    }
+    .offline-search {
+      background: #121212;
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 7px 14px;
+      color: #e8eaed;
+      font-size: 0.9rem;
+      width: 220px;
+      outline: none;
+    }
+    .offline-search:focus { border-color: #ff0000; }
+    .offline-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 1.25rem;
+    }
+    .offline-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 70%;
+      text-align: center;
+      color: #9aa0a6;
+      gap: 12px;
+    }
+    .offline-empty h3 { color: #e8eaed; font-weight: 600; font-size: 1.2rem; }
+    .offline-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.1rem;
+    }
+    .offline-player-wrap {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #000;
+    }
+    .offline-player-wrap.active {
+      display: flex;
+    }
+    .offline-player-container {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      background: #000;
+      max-height: calc(100vh - 220px);
+    }
+    .offline-player-container video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+      object-fit: contain;
+      background: #000;
+    }
+    .offline-player-loading {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 5;
+    }
+    .offline-player-loading.active {
+      display: flex;
+    }
+    .offline-player-loading .red-spinner {
+      width: 48px;
+      height: 48px;
+    }
+    .offline-controls {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.85));
+      padding: 0 12px 8px;
+      opacity: 0;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+    .offline-player-container:hover .offline-controls,
+    .offline-player-container.show-controls .offline-controls,
+    .offline-player-container.paused .offline-controls {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .offline-player-container.fs-hide-ui {
+      cursor: none;
+    }
+    .offline-player-container.fs-hide-ui .offline-controls {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .offline-player-container.fs-hide-ui .offline-big-play {
+      display: none !important;
+    }
+    .offline-player-container.fs-hide-ui:hover .offline-controls {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .offline-progress {
+      height: 5px;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      position: relative;
+      margin-bottom: 8px;
+      border-radius: 2px;
+    }
+    .offline-progress:hover { height: 7px; margin-bottom: 6px; }
+    .offline-buffered {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: rgba(255,255,255,0.4); border-radius: 2px;
+    }
+    .offline-played {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: #ff0000; border-radius: 2px;
+    }
+    .offline-scrubber {
+      position: absolute; top: 50%; transform: translate(-50%, -50%);
+      width: 14px; height: 14px; background: #ff0000;
+      border-radius: 50%; opacity: 0; transition: opacity 0.15s;
+    }
+    .offline-progress:hover .offline-scrubber { opacity: 1; }
+    .offline-controls-row {
+      display: flex; align-items: center; gap: 8px; height: 40px;
+    }
+    .offline-ctrl-btn {
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: white; background: transparent; border: none; cursor: pointer;
+    }
+    .offline-ctrl-btn:hover { background: rgba(255,255,255,0.15); }
+    .offline-ctrl-btn svg { width: 24px; height: 24px; }
+    .offline-time { font-size: 13px; color: white; margin: 0 8px; white-space: nowrap; }
+    .offline-spacer { flex: 1; }
+    .offline-big-play {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 68px; height: 48px; background: rgba(0,0,0,0.7);
+      border-radius: 12px; display: none; align-items: center; justify-content: center;
+      pointer-events: none;
+    }
+    .offline-player-container.paused .offline-big-play { display: flex; }
+    .offline-info {
+      padding: 16px 20px;
+      background: #0f0f0f;
+      border-top: 1px solid #222;
+    }
+    .offline-info h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #e8eaed;
+    }
+    .offline-info .meta {
+      font-size: 0.85rem;
+      color: #9aa0a6;
+    }
+    .offline-back-btn {
+      background: #333;
+      color: #e8eaed;
+      border: none;
+      border-radius: 18px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .offline-back-btn:hover { background: #444; }
+    .offline-related {
+      padding: 16px 20px;
+      background: #0f0f0f;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .offline-related h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #e8eaed;
+    }
+    .offline-related-item {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 4px;
+    }
+    .offline-related-item:hover { background: #1f1f1f; }
+    .offline-related-thumb {
+      width: 140px;
+      aspect-ratio: 16/9;
+      background: #000;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .offline-related-thumb img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .offline-related-info { flex: 1; min-width: 0; }
+    .offline-related-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      color: #e8eaed;
+    }
+    .offline-related-meta {
+      font-size: 0.75rem;
+      color: #9aa0a6;
+      margin-top: 4px;
+    }
+    .thumb-loading {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: #181818;
+    }
+    .spinner {
+      width: 28px; height: 28px; border: 3px solid #333;
+      border-top-color: #ff0000; border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    #offlineFallbackInput { display: none; }
+
     @media (max-width: 640px) {
       #chrome-toolbar { padding: 0 6px; }
       .video-grid { grid-template-columns: 1fr; }
@@ -777,8 +1098,9 @@
     </div>
     <button class="chrome-newtab" onclick="newTab()" title="New Tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <div class="chrome-window-btns">
-      <button title="Download Video (720p)" onclick="downloadCurrentVideo()" id="btn-download">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <button title="Go Offline" onclick="toggleOfflineMode()" id="btn-offline">
+        <svg id="icon-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+        <svg id="icon-online" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
       </button>
       <button title="Toggle Fullscreen" onclick="toggleFullscreen()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -829,9 +1151,82 @@
         </div>
       </div>
     </div>
+
+    <div id="offline-root">
+      <div class="offline-header">
+        <h2>Offline Videos</h2>
+        <input type="text" class="offline-search" id="offlineSearch" placeholder="Search local videos…" />
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0;">
+          <button class="offline-select-btn" id="offlineSelectBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/></svg>
+            Select Folder
+          </button>
+          <button class="offline-last-folder" id="offlineLastFolderBtn" title="Reopen last folder">
+            <span class="lf-label">Last:</span>
+            <span class="lf-name" id="offlineLastFolderName"></span>
+          </button>
+        </div>
+      </div>
+      <div class="offline-body" id="offlineBody">
+        <div class="offline-empty" id="offlineEmpty">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="#555"><path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4zm-5 14H5v-2h8v2zm3-4H5v-2h11v2zm0-4H5V8h11v2z"/></svg>
+          <h3>No local videos</h3>
+          <p>Select a folder containing video files to play them offline.</p>
+          <button class="offline-select-btn" id="offlineEmptyBtn" style="margin-top:8px">Select Folder</button>
+          <button class="offline-last-folder" id="offlineLastFolderEmptyBtn" title="Reopen last folder" style="margin-top:10px">
+            <span class="lf-label">Last:</span>
+            <span class="lf-name" id="offlineLastFolderEmptyName"></span>
+          </button>
+        </div>
+        <div class="offline-grid" id="offlineGrid" style="display:none;"></div>
+      </div>
+      <div class="offline-player-wrap" id="offlinePlayerWrap">
+        <div class="offline-player-container paused" id="offlinePlayerContainer">
+          <video id="offlineVideo" preload="metadata"></video>
+          <div class="offline-player-loading" id="offlinePlayerLoading">
+            <div class="red-spinner"></div>
+          </div>
+          <div class="offline-big-play">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="white"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <div class="offline-controls" id="offlineControls">
+            <div class="offline-progress" id="offlineProgress">
+              <div class="offline-buffered" id="offlineBuffered"></div>
+              <div class="offline-played" id="offlinePlayed"></div>
+              <div class="offline-scrubber" id="offlineScrubber"></div>
+            </div>
+            <div class="offline-controls-row">
+              <button class="offline-ctrl-btn" id="offlinePlayBtn">
+                <svg id="offlinePlayIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="offlinePauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              </button>
+              <button class="offline-ctrl-btn" id="offlineMuteBtn">
+                <svg id="offlineVolHigh" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                <svg id="offlineVolMuted" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+              </button>
+              <span class="offline-time"><span id="offlineCurrent">0:00</span> / <span id="offlineDuration">0:00</span></span>
+              <div class="offline-spacer"></div>
+              <button class="offline-ctrl-btn" id="offlineFsBtn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="offline-info">
+          <button class="offline-back-btn" id="offlineBackBtn">← Back to library</button>
+          <h1 id="offlineTitle">Title</h1>
+          <div class="meta" id="offlineMeta">Local file • Offline</div>
+        </div>
+        <div class="offline-related">
+          <h3>Up next</h3>
+          <div id="offlineRelatedList"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast"></div>
+  <input type="file" id="offlineFallbackInput" webkitdirectory multiple accept="video/*,.mkv,.avi,.mov,.wmv,.flv,.m4v">
 
   <div id="context-menu" style="display:none;">
     <div class="ctx-item" data-action="bookmark">Bookmark</div>
@@ -859,6 +1254,15 @@
 
     const PLAY_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>`;
     const CLOSE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`;
+
+    let offlineMode = false;
+    const offlineState = {
+      videos: [],
+      currentId: null,
+      searchQuery: "",
+      navHistory: [{ type: "library" }],
+      navIndex: 0
+    };
 
     function setTabIcon(tabId, icon) {
       const fav = document.querySelector(`#tab-${tabId} .tab-favicon`);
@@ -966,6 +1370,7 @@
           ${bm.deletable !== false ? `<button class="bm-del" onclick="event.stopPropagation(); deleteBookmark('${bm.id}')">${CLOSE_SVG}</button>` : ""}
         `;
         const activateBookmark = () => {
+          if (offlineMode) return;
           if (bm.type === "video") { playVideo(bm.videoId); }
           else if (bm.type === "collection") { openBrowse(null, bm.channels, bm.name); }
         };
@@ -982,6 +1387,7 @@
     }
 
     function starCurrent() {
+      if (offlineMode) return;
       const t = tabs[activeTabId];
       const input = document.getElementById("omnibox-input").value.trim();
       if (t.currentVideoId) {
@@ -1097,6 +1503,7 @@
     }
 
     function newTab() {
+      if (offlineMode) return;
       const id = nextTabId++;
       initTabState(id);
 
@@ -1135,6 +1542,7 @@
     }
 
     function switchTab(id) {
+      if (offlineMode) return;
       activeTabId = id;
       document.querySelectorAll(".chrome-tab").forEach(t => t.classList.remove("active"));
       document.getElementById("tab-" + id)?.classList.add("active");
@@ -1170,6 +1578,7 @@
     }
 
     function closeTab(id) {
+      if (offlineMode) return;
       const tabEl = document.getElementById("tab-" + id);
       const contentEl = document.querySelector(`.tab-content[data-tab="${id}"]`);
       if (!tabEl || !contentEl) return;
@@ -1216,6 +1625,14 @@
     }
 
     function goBack() {
+      if (offlineMode) {
+        if (offlineState.navIndex > 0) {
+          offlineState.navIndex--;
+          restoreOfflineNav(offlineState.navHistory[offlineState.navIndex]);
+          updateNavButtons();
+        }
+        return;
+      }
       const t = tabs[activeTabId];
       if (t.navIndex > 0) {
         t.navIndex--;
@@ -1226,6 +1643,14 @@
     }
 
     function goForward() {
+      if (offlineMode) {
+        if (offlineState.navIndex < offlineState.navHistory.length - 1) {
+          offlineState.navIndex++;
+          restoreOfflineNav(offlineState.navHistory[offlineState.navIndex]);
+          updateNavButtons();
+        }
+        return;
+      }
       const t = tabs[activeTabId];
       if (t.navIndex < t.navHistory.length - 1) {
         t.navIndex++;
@@ -1236,9 +1661,30 @@
     }
 
     function updateNavButtons() {
+      if (offlineMode) {
+        document.getElementById("btn-back").disabled = offlineState.navIndex <= 0;
+        document.getElementById("btn-fwd").disabled = offlineState.navIndex >= offlineState.navHistory.length - 1;
+        return;
+      }
       const t = tabs[activeTabId];
       document.getElementById("btn-back").disabled = t.navIndex <= 0;
       document.getElementById("btn-fwd").disabled = t.navIndex >= t.navHistory.length - 1;
+    }
+
+    function pushOfflineNav(entry) {
+      offlineState.navHistory = offlineState.navHistory.slice(0, offlineState.navIndex + 1);
+      offlineState.navHistory.push(entry);
+      offlineState.navIndex = offlineState.navHistory.length - 1;
+      updateNavButtons();
+    }
+
+    function restoreOfflineNav(entry) {
+      if (!entry) return;
+      if (entry.type === "library") {
+        closeOfflinePlayer(false);
+      } else if (entry.type === "video") {
+        openOfflineVideo(entry.id, false);
+      }
     }
 
     function restoreNav(entry, push=true) {
@@ -1302,6 +1748,7 @@
     }
 
     function goHome(push=true) {
+      if (offlineMode) return;
       ensureScreens();
       showScreen("home-screen");
       const t = tabs[activeTabId];
@@ -1319,6 +1766,17 @@
     }
 
     function reloadPage() {
+      if (offlineMode) {
+        if (offlineState.currentId) {
+          openOfflineVideo(offlineState.currentId, false);
+        } else if (lastFolderHandle) {
+          reopenLastFolder();
+        } else {
+          renderOfflineGrid();
+        }
+        toast("Reloaded");
+        return;
+      }
       const t = tabs[activeTabId];
       if (t.currentVideoId) {
         playVideo(t.currentVideoId, false);
@@ -1338,6 +1796,10 @@
     }
 
     function syncOmnibox() {
+      if (offlineMode) {
+        document.getElementById("omnibox-input").value = "Offline Mode";
+        return;
+      }
       const t = tabs[activeTabId];
       if (t.currentVideoId) {
         document.getElementById("omnibox-input").value = `https://www.youtube.com/watch?v=${t.currentVideoId}`;
@@ -1360,18 +1822,21 @@
     });
 
     function handleOmnibox() {
+      if (offlineMode) return;
       const input = document.getElementById("omnibox-input").value.trim();
       if (!input) return;
       handleInput(input);
     }
 
     function handleHomeSearch(btn) {
+      if (offlineMode) return;
       const input = btn.parentElement.querySelector(".home-input").value.trim();
       if (!input) return;
       handleInput(input);
     }
 
     function handleInput(input) {
+      if (offlineMode) return;
       const videoId = extractVideoId(input);
       if (videoId) { playVideo(videoId); return; }
 
@@ -1403,6 +1868,7 @@
     }
 
     function playVideo(input, push=true, title=null, avatar=null) {
+      if (offlineMode) return;
       const videoId = typeof input === "string" && input.length === 11 ? input : extractVideoId(input);
       if (!videoId) { toast("Invalid YouTube link"); return; }
       ensureScreens();
@@ -1441,6 +1907,7 @@
     }
 
     async function openBrowse(e, customChannels, title, push=true) {
+      if (offlineMode) return;
       ensureScreens();
       showScreen("browse-screen");
       const content = getActiveContent();
@@ -1564,7 +2031,6 @@
       return m2 ? m2[1] : null;
     }
 
-    // Shared robust extractor for lockupViewModel (used heavily on channel /videos pages)
     function extractLockupMeta(lockup) {
       const id = lockup.contentId || lockup.rendererContext?.commandContext?.onTap?.innertubeCommand?.watchEndpoint?.videoId;
       if (!id || !/^[a-zA-Z0-9_-]{11}$/.test(id)) return null;
@@ -1582,11 +2048,9 @@
       const sources = lockup.contentImage?.thumbnailViewModel?.image?.sources || [];
       const thumb = (sources.length ? sources[sources.length - 1].url : null) || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
-      // --- Duration (multiple possible overlay shapes) ---
       let duration = null;
       const overlays = lockup.contentImage?.thumbnailViewModel?.overlays || [];
       for (const ov of overlays) {
-        // Channel /videos pages: thumbnailBottomOverlayViewModel.badges[].thumbnailBadgeViewModel.text
         const bottomBadges = ov.thumbnailBottomOverlayViewModel?.badges || [];
         for (const b of bottomBadges) {
           const txt = b?.thumbnailBadgeViewModel?.text;
@@ -1594,7 +2058,6 @@
         }
         if (duration) break;
 
-        // Classic badge
         const badges = ov.thumbnailOverlayBadgeViewModel?.thumbnailBadges
           || ov.thumbnailBadgeViewModel
           || [];
@@ -1605,7 +2068,6 @@
         }
         if (duration) break;
 
-        // Time status
         const timeTxt = ov.thumbnailOverlayTimeStatusViewModel?.text
           || ov.thumbnailOverlayTimeStatusViewModel?.simpleText
           || ov.thumbnailOverlayTimeStatusViewModel?.style;
@@ -1621,14 +2083,12 @@
         }
       }
 
-      // Fallback: dig duration out of accessibility label e.g. "12 minutes, 34 seconds"
       if (!duration) {
         const acc = lockup.rendererContext?.accessibilityContext?.label || "";
         const m = acc.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
         if (m) duration = m[1];
       }
 
-      // --- Metadata rows (channel / views / date) ---
       const metaRows = lockupMeta?.metadata?.contentMetadataViewModel?.metadataRows
                     || lockup.metadata?.contentMetadataViewModel?.metadataRows
                     || [];
@@ -1645,13 +2105,11 @@
       let viewCount = null;
       let publishedTime = null;
 
-      // Channel pages often use abbreviated counts with no "views" word: "407K", "1.2M", "12K"
       const isView = (t) => /view/i.test(t) || /watching/i.test(t) || /^\d[\d,.]*\s*[KMB]$/i.test(t) || /^\d[\d,.]*\s*[KMB]\+?$/i.test(t);
       const isDate = (t) => /(ago|premiered|streamed|\d+\s*(hour|day|week|month|year)s?\b|\d+[hdwmy]\s*ago)/i.test(t);
       const isTime = (t) => /^\d+:\d+(:\d+)?$/.test(t);
 
       for (let txt of allParts) {
-        // Split combined strings like "1.2M views • 3 days ago"
         if (txt.includes("•") || txt.includes("·")) {
           const bits = txt.split(/\s*[•·]\s*/);
           for (const bit of bits) {
@@ -1675,11 +2133,9 @@
           if (!publishedTime) publishedTime = txt;
           continue;
         }
-        // Remaining text is likely a channel name (rare on pure channel pages)
         if (!channelName) channelName = txt;
       }
 
-      // Safety: never let stats leak into channelName
       if (channelName && isView(channelName)) {
         if (!viewCount) viewCount = channelName;
         channelName = null;
@@ -1689,7 +2145,6 @@
         channelName = null;
       }
 
-      // Last-resort channel from accessibility label
       if (!channelName) {
         const acc = lockup.rendererContext?.accessibilityContext?.label || "";
         const m = acc.match(/\bby\s+(.+?)\s+(?:\d|No\s+views)/i);
@@ -1732,7 +2187,6 @@
               const thumb = thumbs[thumbs.length - 1]?.url || `https://i.ytimg.com/vi/${vr.videoId}/hqdefault.jpg`;
 
               let duration = vr.lengthText?.simpleText || vr.lengthText?.runs?.[0]?.text || null;
-              // Fallback: thumbnail overlays (common on channel grids)
               if (!duration && vr.thumbnailOverlays) {
                 for (const ov of vr.thumbnailOverlays) {
                   const t = ov.thumbnailOverlayTimeStatusRenderer?.text?.simpleText
@@ -1994,52 +2448,813 @@
       setTimeout(() => t.classList.remove("show"), 2200);
     }
 
-    async function downloadCurrentVideo() {
-      const t = tabs[activeTabId];
-      if (!t || !t.currentVideoId) {
-        // Only works when a video is currently playing in the tab
-        return;
-      }
+    function toggleOfflineMode() {
+      offlineMode = !offlineMode;
+      const root = document.getElementById("offline-root");
+      const btn = document.getElementById("btn-offline");
+      const iconOff = document.getElementById("icon-offline");
+      const iconOn = document.getElementById("icon-online");
 
-      const videoId = t.currentVideoId;
-      const title = (t.currentVideoTitle || videoId).replace(/[\\/:*?"<>|]/g, "").trim() || videoId;
-      toast("Preparing Download…");
-
-      try {
-        const res = await fetch("https://gendownload.com/api/extract", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${videoId}` })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data.formats || !Array.isArray(data.formats)) throw new Error("No formats returned");
-
-        // Prefer exact 720p video, then any 720-ish, then best available video
-        let format = data.formats.find(f => f.type === "video" && f.label === "720p")
-          || data.formats.find(f => f.type === "video" && /720/.test(String(f.label)))
-          || data.formats.find(f => f.type === "video");
-
-        if (!format || !format.url) throw new Error("No suitable video format");
-
-        // Trigger browser download
-        const a = document.createElement("a");
-        a.href = format.url;
-        a.download = `${title}.mp4`;
-        a.rel = "noopener";
-        a.style.display = "none";
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => a.remove(), 1500);
-        toast(`Video Downloaded (${format.label || "720p"})`);
-      } catch (err) {
-        console.error("Download error:", err);
-        // Fallback: open a privacy-friendly downloader pre-filled with the video
-        toast("Direct download failed — opening alternative…");
-        const fallbackUrl = `https://cobalt.tools/?u=${encodeURIComponent("https://www.youtube.com/watch?v=" + videoId)}`;
-        window.open(fallbackUrl, "_blank", "noopener");
+      if (offlineMode) {
+        root.classList.add("active");
+        btn.classList.add("active");
+        btn.title = "Go Online";
+        iconOff.style.display = "none";
+        iconOn.style.display = "block";
+        document.getElementById("omnibox-input").value = "Offline Mode";
+        document.getElementById("omnibox-input").disabled = true;
+        offlineState.navHistory = [{ type: "library" }];
+        offlineState.navIndex = 0;
+        offlineState.currentId = null;
+        document.getElementById("offlinePlayerWrap").classList.remove("active");
+        document.getElementById("offlineBody").style.display = "block";
+        updateNavButtons();
+        updateLastFolderUI();
+        renderOfflineGrid();
+        toast("Offline mode");
+      } else {
+        root.classList.remove("active");
+        btn.classList.remove("active");
+        btn.title = "Go Offline";
+        iconOff.style.display = "block";
+        iconOn.style.display = "none";
+        document.getElementById("omnibox-input").disabled = false;
+        const offlineVid = document.getElementById("offlineVideo");
+        if (offlineVid) {
+          offlineVid.pause();
+          offlineVid.removeAttribute("src");
+          offlineVid.load();
+        }
+        document.getElementById("offlinePlayerWrap").classList.remove("active");
+        document.getElementById("offlineBody").style.display = "block";
+        updateNavButtons();
+        syncOmnibox();
+        toast("Online mode");
       }
     }
+
+    function formatTime(s) {
+      if (!isFinite(s) || s < 0) return "0:00";
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = Math.floor(s % 60);
+      if (h > 0) return h + ":" + m.toString().padStart(2,"0") + ":" + sec.toString().padStart(2,"0");
+      return m + ":" + sec.toString().padStart(2,"0");
+    }
+
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes/1024).toFixed(1) + " KB";
+      if (bytes < 1073741824) return (bytes/1048576).toFixed(1) + " MB";
+      return (bytes/1073741824).toFixed(2) + " GB";
+    }
+
+    function isVideoFile(name) {
+      return /\.(mp4|webm|mkv|mov|avi|m4v|ogv|ogg|wmv|flv|3gp|ts|m2ts)$/i.test(name);
+    }
+
+    const OFFLINE_DB = "yt_offline_folder";
+    const OFFLINE_STORE = "handles";
+    const QUALITY_KEY = "yt_offline_quality_cache";
+    const PROGRESS_KEY = "yt_offline_progress_cache";
+    let lastFolderHandle = null;
+    let lastFolderName = localStorage.getItem("yt_offline_last_name") || "";
+    let qualityCache = { folder: "", videos: {} };
+    let progressCache = { folder: "", videos: {} };
+
+    function loadQualityCache() {
+      try {
+        const raw = localStorage.getItem(QUALITY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.videos) {
+            qualityCache = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      qualityCache = { folder: "", videos: {} };
+    }
+
+    function saveQualityCache() {
+      try {
+        localStorage.setItem(QUALITY_KEY, JSON.stringify(qualityCache));
+      } catch (e) {}
+    }
+
+    function clearQualityCache() {
+      qualityCache = { folder: "", videos: {} };
+      try { localStorage.removeItem(QUALITY_KEY); } catch (e) {}
+    }
+
+    function setQualityCacheFolder(folderName) {
+      if (qualityCache.folder && qualityCache.folder !== folderName) {
+        clearQualityCache();
+      }
+      qualityCache.folder = folderName || "";
+      if (!qualityCache.videos) qualityCache.videos = {};
+      saveQualityCache();
+    }
+
+    function storeVideoQuality(fullName, data) {
+      if (!qualityCache.folder) return;
+      qualityCache.videos[fullName] = {
+        quality: data.quality || "",
+        width: data.width || 0,
+        height: data.height || 0,
+        fps: data.fps || 0,
+        duration: data.duration || 0
+      };
+      saveQualityCache();
+    }
+
+    function getCachedQuality(fullName) {
+      if (!qualityCache.folder || !qualityCache.videos) return null;
+      return qualityCache.videos[fullName] || null;
+    }
+
+    function loadProgressCache() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.videos) {
+            progressCache = parsed;
+            return;
+          }
+        }
+      } catch (e) {}
+      progressCache = { folder: "", videos: {} };
+    }
+
+    function saveProgressCache() {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify(progressCache));
+      } catch (e) {}
+    }
+
+    function clearProgressCache() {
+      progressCache = { folder: "", videos: {} };
+      try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+    }
+
+    function setProgressCacheFolder(folderName) {
+      if (progressCache.folder && progressCache.folder !== folderName) {
+        clearProgressCache();
+      }
+      progressCache.folder = folderName || "";
+      if (!progressCache.videos) progressCache.videos = {};
+      saveProgressCache();
+    }
+
+    function storeVideoProgress(fullName, currentTime, duration) {
+      if (!progressCache.folder || !fullName) return;
+      if (!isFinite(currentTime) || currentTime < 3) {
+        if (progressCache.videos[fullName] != null) {
+          delete progressCache.videos[fullName];
+          saveProgressCache();
+        }
+        return;
+      }
+      if (isFinite(duration) && duration > 0 && (duration - currentTime) <= 60) {
+        if (progressCache.videos[fullName] != null) {
+          delete progressCache.videos[fullName];
+          saveProgressCache();
+        }
+        return;
+      }
+      progressCache.videos[fullName] = currentTime;
+      saveProgressCache();
+    }
+
+    function getCachedProgress(fullName) {
+      if (!progressCache.folder || !progressCache.videos) return 0;
+      const t = progressCache.videos[fullName];
+      return typeof t === "number" && t > 0 ? t : 0;
+    }
+
+    function clearVideoProgress(fullName) {
+      if (!progressCache.videos) return;
+      if (progressCache.videos[fullName] != null) {
+        delete progressCache.videos[fullName];
+        saveProgressCache();
+      }
+    }
+
+    loadQualityCache();
+    loadProgressCache();
+
+    function openOfflineDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(OFFLINE_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(OFFLINE_STORE)) {
+            db.createObjectStore(OFFLINE_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveLastFolder(handle) {
+      const newName = handle.name || "Folder";
+      if (lastFolderName && lastFolderName !== newName) {
+        clearQualityCache();
+        clearProgressCache();
+      }
+      lastFolderHandle = handle;
+      lastFolderName = newName;
+      localStorage.setItem("yt_offline_last_name", lastFolderName);
+      setQualityCacheFolder(lastFolderName);
+      setProgressCacheFolder(lastFolderName);
+      try {
+        const db = await openOfflineDB();
+        const tx = db.transaction(OFFLINE_STORE, "readwrite");
+        tx.objectStore(OFFLINE_STORE).put(handle, "last");
+        await new Promise((resolve, reject) => {
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {}
+      updateLastFolderUI();
+    }
+
+    async function loadLastFolderHandle() {
+      lastFolderName = localStorage.getItem("yt_offline_last_name") || "";
+      try {
+        const db = await openOfflineDB();
+        const tx = db.transaction(OFFLINE_STORE, "readonly");
+        const req = tx.objectStore(OFFLINE_STORE).get("last");
+        const handle = await new Promise((resolve, reject) => {
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        lastFolderHandle = handle || null;
+      } catch (e) {
+        lastFolderHandle = null;
+      }
+      updateLastFolderUI();
+    }
+
+    function updateLastFolderUI() {
+      const name = lastFolderName || (lastFolderHandle && lastFolderHandle.name) || "";
+      const btns = [
+        document.getElementById("offlineLastFolderBtn"),
+        document.getElementById("offlineLastFolderEmptyBtn")
+      ];
+      const names = [
+        document.getElementById("offlineLastFolderName"),
+        document.getElementById("offlineLastFolderEmptyName")
+      ];
+      btns.forEach((btn, i) => {
+        if (!btn) return;
+        if (name) {
+          if (names[i]) names[i].textContent = name;
+          btn.classList.add("visible");
+        } else {
+          btn.classList.remove("visible");
+        }
+      });
+    }
+
+    async function reopenLastFolder() {
+      if (!lastFolderHandle) {
+        toast("No previous folder saved");
+        return;
+      }
+      try {
+        let perm = await lastFolderHandle.queryPermission({ mode: "read" });
+        if (perm !== "granted") {
+          perm = await lastFolderHandle.requestPermission({ mode: "read" });
+        }
+        if (perm === "granted") {
+          await scanOfflineDir(lastFolderHandle);
+          return;
+        }
+      } catch (e) {}
+      toast("Permission needed — pick the folder again");
+      try {
+        const handle = await window.showDirectoryPicker({ mode: "read", startIn: lastFolderHandle });
+        await saveLastFolder(handle);
+        await scanOfflineDir(handle);
+      } catch (e) {
+        if (e.name !== "AbortError") toast("Could not open folder");
+      }
+    }
+
+    async function selectOfflineFolder() {
+      if ("showDirectoryPicker" in window) {
+        try {
+          const opts = { mode: "read" };
+          if (lastFolderHandle) opts.startIn = lastFolderHandle;
+          const handle = await window.showDirectoryPicker(opts);
+          await saveLastFolder(handle);
+          await scanOfflineDir(handle);
+          return;
+        } catch (e) {
+          if (e.name !== "AbortError") console.warn(e);
+        }
+      }
+      document.getElementById("offlineFallbackInput").click();
+    }
+
+    document.getElementById("offlineFallbackInput").addEventListener("change", async (e) => {
+      const files = Array.from(e.target.files).filter(f => isVideoFile(f.name));
+      if (!files.length) {
+        toast("No video files found");
+        return;
+      }
+      if (files[0] && files[0].webkitRelativePath) {
+        const parts = files[0].webkitRelativePath.split("/");
+        if (parts.length > 1) {
+          const newName = parts[0];
+          if (lastFolderName && lastFolderName !== newName) {
+            clearQualityCache();
+            clearProgressCache();
+          }
+          lastFolderName = newName;
+          localStorage.setItem("yt_offline_last_name", lastFolderName);
+          setQualityCacheFolder(lastFolderName);
+          setProgressCacheFolder(lastFolderName);
+          updateLastFolderUI();
+        }
+      }
+      await loadOfflineFiles(files);
+    });
+
+    async function scanOfflineDir(dirHandle) {
+      const files = [];
+      try {
+        for await (const entry of dirHandle.values()) {
+          if (entry.kind === "file" && isVideoFile(entry.name)) {
+            const file = await entry.getFile();
+            files.push(file);
+          } else if (entry.kind === "directory") {
+            try {
+              const sub = await dirHandle.getDirectoryHandle(entry.name);
+              for await (const subEntry of sub.values()) {
+                if (subEntry.kind === "file" && isVideoFile(subEntry.name)) {
+                  const file = await subEntry.getFile();
+                  files.push(file);
+                }
+              }
+            } catch {}
+          }
+        }
+      } catch (err) {
+        toast("Error reading folder");
+        return;
+      }
+      if (!files.length) {
+        toast("No video files found");
+        return;
+      }
+      await loadOfflineFiles(files);
+    }
+
+    async function loadOfflineFiles(files) {
+      offlineState.videos.forEach(v => { if (v.url) URL.revokeObjectURL(v.url); });
+      offlineState.videos = [];
+      toast("Loading " + files.length + " video" + (files.length > 1 ? "s" : "") + "…");
+
+      if (lastFolderName) {
+        setQualityCacheFolder(lastFolderName);
+        setProgressCacheFolder(lastFolderName);
+      }
+
+      for (const file of files) {
+        const url = URL.createObjectURL(file);
+        const id = crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+        const cached = getCachedQuality(file.name);
+        const videoObj = {
+          id,
+          name: file.name.replace(/\.[^/.]+$/, ""),
+          fullName: file.name,
+          file,
+          url,
+          duration: cached && cached.duration ? cached.duration : 0,
+          size: file.size,
+          thumb: null,
+          width: cached && cached.width ? cached.width : 0,
+          height: cached && cached.height ? cached.height : 0,
+          fps: cached && cached.fps ? cached.fps : 0,
+          quality: cached && cached.quality ? cached.quality : ""
+        };
+        offlineState.videos.push(videoObj);
+        generateOfflineThumb(videoObj);
+      }
+      renderOfflineGrid();
+      toast(offlineState.videos.length + " video" + (offlineState.videos.length > 1 ? "s" : "") + " loaded");
+    }
+
+    function qualityLabel(height, fps) {
+      const h = height || 0;
+      let res = "SD";
+      if (h >= 2100) res = "2160p";
+      else if (h >= 1400) res = "1440p";
+      else if (h >= 900) res = "1080p";
+      else if (h >= 700) res = "720p";
+      else if (h >= 500) res = "480p";
+      else if (h >= 400) res = "360p";
+      else if (h >= 280) res = "240p";
+      else if (h >= 120) res = "144p";
+      else if (h > 0) res = h + "p";
+      else return "";
+      if (fps >= 55) return res + "60";
+      if (fps >= 45) return res + "48";
+      if (fps >= 28 && fps < 35) return res + "30";
+      if (fps >= 23 && fps < 26) return res + "24";
+      return res;
+    }
+
+    function generateOfflineThumb(v) {
+      const temp = document.createElement("video");
+      temp.preload = "metadata";
+      temp.muted = true;
+      temp.playsInline = true;
+      temp.src = v.url;
+      let frameTimes = [];
+      let sampling = false;
+
+      temp.addEventListener("loadedmetadata", () => {
+        v.duration = temp.duration;
+        v.width = temp.videoWidth || 0;
+        v.height = temp.videoHeight || 0;
+        if (!v.quality) v.quality = qualityLabel(v.height, v.fps || 0);
+        const seekTo = Math.min(1.5, temp.duration * 0.1 || 0.5);
+        temp.currentTime = seekTo;
+      });
+
+      temp.addEventListener("seeked", () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 320;
+          canvas.height = 180;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(temp, 0, 0, canvas.width, canvas.height);
+          v.thumb = canvas.toDataURL("image/jpeg", 0.75);
+        } catch (e) {}
+
+        const alreadyHasFps = v.fps > 0;
+        if (!sampling && !alreadyHasFps && v.duration > 1) {
+          sampling = true;
+          frameTimes = [];
+          const onFrame = (now, meta) => {
+            if (meta && meta.mediaTime != null) frameTimes.push(meta.mediaTime);
+            if (frameTimes.length < 12 && temp.currentTime < (temp.duration - 0.2)) {
+              temp.requestVideoFrameCallback(onFrame);
+            } else {
+              if (frameTimes.length >= 3) {
+                const deltas = [];
+                for (let i = 1; i < frameTimes.length; i++) {
+                  const d = frameTimes[i] - frameTimes[i - 1];
+                  if (d > 0.001 && d < 0.2) deltas.push(d);
+                }
+                if (deltas.length) {
+                  const avg = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+                  v.fps = Math.round(1 / avg);
+                  v.quality = qualityLabel(v.height, v.fps);
+                }
+              }
+              finishThumb();
+            }
+          };
+          try {
+            temp.playbackRate = 1;
+            temp.play().then(() => {
+              if (temp.requestVideoFrameCallback) {
+                temp.requestVideoFrameCallback(onFrame);
+                setTimeout(() => {
+                  temp.pause();
+                  finishThumb();
+                }, 600);
+              } else {
+                finishThumb();
+              }
+            }).catch(() => finishThumb());
+          } catch (e) {
+            finishThumb();
+          }
+        } else {
+          finishThumb();
+        }
+
+        function finishThumb() {
+          temp.pause();
+          storeVideoQuality(v.fullName, v);
+          const card = document.querySelector(`.offline-card[data-id="${v.id}"]`);
+          if (card) {
+            const img = card.querySelector("img");
+            const dur = card.querySelector(".video-duration");
+            const qel = card.querySelector(".video-quality");
+            if (img && v.thumb) {
+              img.src = v.thumb;
+              img.style.display = "block";
+              const loader = card.querySelector(".thumb-loading");
+              if (loader) loader.remove();
+            }
+            if (dur) dur.textContent = formatTime(v.duration);
+            if (qel && v.quality) {
+              qel.textContent = v.quality;
+              qel.style.display = "";
+            }
+          }
+          temp.removeAttribute("src");
+          temp.load();
+          temp.remove();
+        }
+      });
+      temp.addEventListener("error", () => temp.remove());
+    }
+
+    function renderOfflineGrid() {
+      const q = offlineState.searchQuery.toLowerCase().trim();
+      const list = q
+        ? offlineState.videos.filter(v => v.name.toLowerCase().includes(q) || v.fullName.toLowerCase().includes(q))
+        : offlineState.videos;
+
+      const empty = document.getElementById("offlineEmpty");
+      const grid = document.getElementById("offlineGrid");
+
+      if (!offlineState.videos.length) {
+        empty.style.display = "flex";
+        grid.style.display = "none";
+        return;
+      }
+      empty.style.display = "none";
+      grid.style.display = "flex";
+      grid.innerHTML = "";
+
+      list.forEach(v => {
+        const card = document.createElement("div");
+        card.className = "video-card offline-card";
+        card.dataset.id = v.id;
+        card.innerHTML = `
+          <div class="video-thumb">
+            ${v.thumb
+              ? `<img src="${v.thumb}" alt="">`
+              : `<div class="thumb-loading"><div class="spinner"></div></div><img style="display:none" alt="">`}
+            ${v.quality ? `<span class="video-quality">${escapeHtml(v.quality)}</span>` : `<span class="video-quality" style="display:none"></span>`}
+            <span class="video-duration">${v.duration ? formatTime(v.duration) : "…"}</span>
+          </div>
+          <div class="video-info">${escapeHtml(v.name)}</div>
+          <div class="video-meta">
+            <div class="meta-avatar" style="background:#ff0000;color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;">${escapeHtml((v.name[0]||"?").toUpperCase())}</div>
+            <div class="meta-text">
+              <div class="meta-channel">Local Folder</div>
+              <div class="meta-stats"><span>${formatSize(v.size)}</span></div>
+            </div>
+          </div>`;
+        card.addEventListener("click", () => openOfflineVideo(v.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function openOfflineVideo(id, push) {
+      if (push === undefined) push = true;
+      const v = offlineState.videos.find(x => x.id === id);
+      if (!v) return;
+      if (offlineState.currentId) {
+        const prev = offlineState.videos.find(x => x.id === offlineState.currentId);
+        if (prev) storeVideoProgress(prev.fullName, offlineVideo.currentTime, offlineVideo.duration);
+      }
+      offlineState.currentId = id;
+      document.getElementById("offlineBody").style.display = "none";
+      const wrap = document.getElementById("offlinePlayerWrap");
+      wrap.classList.add("active");
+      const video = document.getElementById("offlineVideo");
+      const loading = document.getElementById("offlinePlayerLoading");
+      loading.classList.add("active");
+      video.style.opacity = "0";
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.src = v.url;
+      video.load();
+      document.getElementById("offlineTitle").textContent = v.name;
+      const qPart = v.quality ? v.quality + " • " : "";
+      document.getElementById("offlineMeta").textContent = qPart + formatSize(v.size) + " • Offline";
+      renderOfflineRelated(id);
+      if (push) pushOfflineNav({ type: "video", id: id });
+      updateNavButtons();
+      updateOfflinePlayUI();
+      offlinePlayerContainer.classList.remove("fs-hide-ui");
+
+      let resumeApplied = false;
+      const applyResume = () => {
+        if (resumeApplied) return;
+        const saved = getCachedProgress(v.fullName);
+        if (saved > 3 && isFinite(video.duration) && video.duration - saved > 60) {
+          try { video.currentTime = saved; } catch (e) {}
+        }
+        resumeApplied = true;
+      };
+
+      const onReady = () => {
+        applyResume();
+        loading.classList.remove("active");
+        video.style.opacity = "1";
+        video.play().catch(() => {});
+        video.removeEventListener("loadeddata", onReady);
+        video.removeEventListener("canplay", onReady);
+        video.removeEventListener("loadedmetadata", onMeta);
+        video.removeEventListener("error", onErr);
+      };
+      const onMeta = () => {
+        applyResume();
+        document.getElementById("offlineDuration").textContent = formatTime(video.duration);
+      };
+      const onErr = () => {
+        loading.classList.remove("active");
+        video.style.opacity = "1";
+        toast("Could not load video");
+        video.removeEventListener("loadeddata", onReady);
+        video.removeEventListener("canplay", onReady);
+        video.removeEventListener("loadedmetadata", onMeta);
+        video.removeEventListener("error", onErr);
+      };
+      video.addEventListener("loadedmetadata", onMeta);
+      video.addEventListener("loadeddata", onReady);
+      video.addEventListener("canplay", onReady);
+      video.addEventListener("error", onErr);
+    }
+
+    function closeOfflinePlayer(push) {
+      if (push === undefined) push = true;
+      const video = document.getElementById("offlineVideo");
+      const cur = offlineState.videos.find(x => x.id === offlineState.currentId);
+      if (cur) storeVideoProgress(cur.fullName, video.currentTime, video.duration);
+      video.pause();
+      video.removeAttribute("src");
+      video.load();
+      video.style.opacity = "1";
+      document.getElementById("offlinePlayerLoading").classList.remove("active");
+      document.getElementById("offlinePlayerWrap").classList.remove("active");
+      document.getElementById("offlineBody").style.display = "block";
+      offlineState.currentId = null;
+      offlinePlayerContainer.classList.remove("fs-hide-ui");
+      renderOfflineGrid();
+      if (push) pushOfflineNav({ type: "library" });
+      updateNavButtons();
+    }
+
+    function renderOfflineRelated(excludeId) {
+      const list = document.getElementById("offlineRelatedList");
+      list.innerHTML = "";
+      offlineState.videos.filter(v => v.id !== excludeId).forEach(v => {
+        const item = document.createElement("div");
+        item.className = "offline-related-item";
+        item.innerHTML = `
+          <div class="offline-related-thumb">
+            ${v.thumb ? `<img src="${v.thumb}" alt="">` : ""}
+            <span class="video-duration" style="position:absolute;bottom:4px;right:4px;font-size:11px">${v.duration ? formatTime(v.duration) : ""}</span>
+          </div>
+          <div class="offline-related-info">
+            <div class="offline-related-title">${escapeHtml(v.name)}</div>
+            <div class="offline-related-meta">${formatSize(v.size)}</div>
+          </div>`;
+        item.addEventListener("click", () => openOfflineVideo(v.id));
+        list.appendChild(item);
+      });
+    }
+
+    const offlineVideo = document.getElementById("offlineVideo");
+    const offlinePlayerContainer = document.getElementById("offlinePlayerContainer");
+
+    function toggleOfflinePlay() {
+      if (offlineVideo.paused) offlineVideo.play();
+      else offlineVideo.pause();
+    }
+    function updateOfflinePlayUI() {
+      const paused = offlineVideo.paused;
+      offlinePlayerContainer.classList.toggle("paused", paused);
+      document.getElementById("offlinePlayIcon").style.display = paused ? "block" : "none";
+      document.getElementById("offlinePauseIcon").style.display = paused ? "none" : "block";
+    }
+    offlineVideo.addEventListener("play", updateOfflinePlayUI);
+    offlineVideo.addEventListener("pause", updateOfflinePlayUI);
+    offlineVideo.addEventListener("ended", () => {
+      const cur = offlineState.videos.find(v => v.id === offlineState.currentId);
+      if (cur) clearVideoProgress(cur.fullName);
+      const idx = offlineState.videos.findIndex(v => v.id === offlineState.currentId);
+      if (idx >= 0 && idx < offlineState.videos.length - 1) {
+        openOfflineVideo(offlineState.videos[idx + 1].id);
+      }
+    });
+    let lastProgressSave = 0;
+    offlineVideo.addEventListener("timeupdate", () => {
+      const pct = (offlineVideo.currentTime / offlineVideo.duration) * 100 || 0;
+      document.getElementById("offlinePlayed").style.width = pct + "%";
+      document.getElementById("offlineScrubber").style.left = pct + "%";
+      document.getElementById("offlineCurrent").textContent = formatTime(offlineVideo.currentTime);
+      const now = Date.now();
+      if (now - lastProgressSave > 2000) {
+        lastProgressSave = now;
+        const cur = offlineState.videos.find(v => v.id === offlineState.currentId);
+        if (cur) storeVideoProgress(cur.fullName, offlineVideo.currentTime, offlineVideo.duration);
+      }
+    });
+    offlineVideo.addEventListener("loadedmetadata", () => {
+      document.getElementById("offlineDuration").textContent = formatTime(offlineVideo.duration);
+    });
+    offlineVideo.addEventListener("progress", () => {
+      if (offlineVideo.buffered.length) {
+        const end = offlineVideo.buffered.end(offlineVideo.buffered.length - 1);
+        document.getElementById("offlineBuffered").style.width = (end / offlineVideo.duration * 100) + "%";
+      }
+    });
+
+    let offlineScrubbing = false;
+    document.getElementById("offlineProgress").addEventListener("mousedown", (e) => {
+      offlineScrubbing = true;
+      seekOffline(e);
+    });
+    document.addEventListener("mousemove", (e) => {
+      if (offlineScrubbing) seekOffline(e);
+    });
+    document.addEventListener("mouseup", () => offlineScrubbing = false);
+    document.getElementById("offlineProgress").addEventListener("click", seekOffline);
+
+    function seekOffline(e) {
+      const rect = document.getElementById("offlineProgress").getBoundingClientRect();
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      offlineVideo.currentTime = pct * offlineVideo.duration;
+      const cur = offlineState.videos.find(v => v.id === offlineState.currentId);
+      if (cur) storeVideoProgress(cur.fullName, offlineVideo.currentTime, offlineVideo.duration);
+    }
+
+    function toggleOfflineMute() {
+      offlineVideo.muted = !offlineVideo.muted;
+      document.getElementById("offlineVolHigh").style.display = offlineVideo.muted ? "none" : "block";
+      document.getElementById("offlineVolMuted").style.display = offlineVideo.muted ? "block" : "none";
+    }
+
+    function toggleOfflineFs() {
+      if (!document.fullscreenElement) {
+        offlinePlayerContainer.requestFullscreen?.() || offlinePlayerContainer.webkitRequestFullscreen?.();
+      } else {
+        document.exitFullscreen?.() || document.webkitExitFullscreen?.();
+      }
+    }
+
+    offlineVideo.addEventListener("click", toggleOfflinePlay);
+    offlinePlayerContainer.addEventListener("dblclick", toggleOfflineFs);
+
+    let offlineHideTimer;
+    function bumpOfflineControls() {
+      offlinePlayerContainer.classList.add("show-controls");
+      offlinePlayerContainer.classList.remove("fs-hide-ui");
+      clearTimeout(offlineHideTimer);
+      offlineHideTimer = setTimeout(() => {
+        if (offlineVideo.paused) return;
+        offlinePlayerContainer.classList.remove("show-controls");
+        if (document.fullscreenElement === offlinePlayerContainer) {
+          offlinePlayerContainer.classList.add("fs-hide-ui");
+        }
+      }, 2500);
+    }
+    offlinePlayerContainer.addEventListener("mousemove", bumpOfflineControls);
+    offlinePlayerContainer.addEventListener("mousedown", bumpOfflineControls);
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement === offlinePlayerContainer) {
+        bumpOfflineControls();
+      } else {
+        offlinePlayerContainer.classList.remove("fs-hide-ui");
+        offlinePlayerContainer.classList.add("show-controls");
+      }
+    });
+
+    document.getElementById("offlinePlayBtn").addEventListener("click", toggleOfflinePlay);
+    document.getElementById("offlineMuteBtn").addEventListener("click", toggleOfflineMute);
+    document.getElementById("offlineFsBtn").addEventListener("click", toggleOfflineFs);
+    document.getElementById("offlineBackBtn").addEventListener("click", closeOfflinePlayer);
+    document.getElementById("offlineSelectBtn").addEventListener("click", selectOfflineFolder);
+    document.getElementById("offlineEmptyBtn").addEventListener("click", selectOfflineFolder);
+    document.getElementById("offlineLastFolderBtn").addEventListener("click", reopenLastFolder);
+    document.getElementById("offlineLastFolderEmptyBtn").addEventListener("click", reopenLastFolder);
+    document.getElementById("offlineSearch").addEventListener("input", (e) => {
+      offlineState.searchQuery = e.target.value;
+      renderOfflineGrid();
+    });
+    loadLastFolderHandle();
+
+    document.addEventListener("keydown", (e) => {
+      if (!offlineMode) return;
+      if (e.target.tagName === "INPUT") return;
+      switch (e.key.toLowerCase()) {
+        case " ":
+        case "k": e.preventDefault(); toggleOfflinePlay(); break;
+        case "f": toggleOfflineFs(); break;
+        case "m": toggleOfflineMute(); break;
+        case "arrowleft": offlineVideo.currentTime = Math.max(0, offlineVideo.currentTime - 5); break;
+        case "arrowright": offlineVideo.currentTime = Math.min(offlineVideo.duration || 0, offlineVideo.currentTime + 5); break;
+        case "escape": closeOfflinePlayer(); break;
+      }
+    });
 
     const ctxMenu = document.getElementById("context-menu");
     let ctxTarget = null;
@@ -2082,6 +3297,7 @@
     }
 
     document.addEventListener("contextmenu", e => {
+      if (offlineMode) { e.preventDefault(); return; }
       const bmItem = e.target.closest(".bm-bar-item");
       if (bmItem) {
         e.preventDefault();
@@ -2181,6 +3397,7 @@
     });
 
     document.addEventListener("keydown", e => {
+      if (offlineMode) return;
       if (e.ctrlKey && e.key === "t") { e.preventDefault(); newTab(); }
       if (e.ctrlKey && e.key === "w") { e.preventDefault(); closeTab(activeTabId); }
       if (e.ctrlKey && e.key === "l") {
